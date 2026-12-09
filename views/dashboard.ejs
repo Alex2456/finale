@@ -1,0 +1,12 @@
+<%- include("partials/header", { title: "Dashboard", user }) %>
+<section class="panel">
+  <h1>Welcome, <%= user.username %></h1>
+  <p class="muted"><%= user.email %></p>
+  <div class="stats">
+    <article><span class="stat-number"><%= totalTasks %></span><span>Total tasks</span></article>
+    <article><span class="stat-number"><%= pendingTasks %></span><span>Pending</span></article>
+    <article><span class="stat-number"><%= completedTasks %></span><span>Completed</span></article>
+  </div>
+  <p><a class="button-link" href="/tasks">View your tasks</a></p>
+</section>
+<%- include("partials/footer") %>

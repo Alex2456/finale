@@ -1,0 +1,7 @@
+<%- include("partials/header", { title: "Error", user: null }) %>
+<section class="panel narrow">
+  <h1>Unable to complete that request</h1>
+  <p class="notice error" role="alert"><%= message %></p>
+  <p><a href="/dashboard">Return to dashboard</a></p>
+</section>
+<%- include("partials/footer") %>

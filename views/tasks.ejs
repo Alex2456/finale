@@ -1,0 +1,39 @@
+<%- include("partials/header", { title: "My tasks", user }) %>
+<div class="page-heading">
+  <div>
+    <h1>My tasks</h1>
+    <p class="muted">Tasks belonging to your account.</p>
+  </div>
+  <a class="button-link" href="/tasks/add">Add task</a>
+</div>
+<% if (tasks.length === 0) { %>
+  <section class="panel"><p>You don't have any tasks yet.</p></section>
+<% } else { %>
+  <div class="task-list">
+    <% tasks.forEach((task) => { %>
+      <article class="panel task <%= task.status === 'completed' ? 'is-completed' : '' %>">
+        <div class="task-heading">
+          <div>
+            <h2><%= task.title %></h2>
+            <span class="status"><%= task.status %></span>
+          </div>
+          <% if (task.dueDate) { %>
+            <time datetime="<%= task.dueDate.toISOString().slice(0, 10) %>">Due <%= task.dueDate.toLocaleDateString(undefined, { timeZone: "UTC" }) %></time>
+          <% } %>
+        </div>
+        <% if (task.description) { %><p class="task-description"><%= task.description %></p><% } %>
+        <div class="task-actions">
+          <form method="post" action="/tasks/status/<%= task.id %>">
+            <input type="hidden" name="status" value="<%= task.status === 'completed' ? 'pending' : 'completed' %>">
+            <button class="secondary" type="submit"><%= task.status === 'completed' ? 'Mark pending' : 'Mark completed' %></button>
+          </form>
+          <a class="button-link secondary-link" href="/tasks/edit/<%= task.id %>">Edit</a>
+          <form method="post" action="/tasks/delete/<%= task.id %>" onsubmit="return confirm('Delete this task?');">
+            <button class="danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+<% } %>
+<%- include("partials/footer") %>

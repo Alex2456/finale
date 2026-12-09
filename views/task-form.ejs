@@ -1,0 +1,27 @@
+<%- include("partials/header", { title: heading, user }) %>
+<section class="panel narrow">
+  <h1><%= heading %></h1>
+  <% if (error) { %><p class="notice error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="<%= action %>">
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" maxlength="255" required value="<%= task.title %>">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="5"><%= task.description || "" %></textarea>
+
+    <label for="dueDate">Due date</label>
+    <input id="dueDate" name="dueDate" type="date" value="<%= task.dueDateValue %>">
+
+    <% if (isEdit) { %>
+      <label for="status">Status</label>
+      <select id="status" name="status" required>
+        <option value="pending" <%= task.status === "pending" ? "selected" : "" %>>Pending</option>
+        <option value="completed" <%= task.status === "completed" ? "selected" : "" %>>Completed</option>
+      </select>
+    <% } %>
+
+    <button type="submit"><%= isEdit ? "Save changes" : "Create task" %></button>
+    <a class="cancel-link" href="/tasks">Cancel</a>
+  </form>
+</section>
+<%- include("partials/footer") %>

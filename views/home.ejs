@@ -1,0 +1,12 @@
+<%- include("partials/centered-header", { title: "Home", pageClass: "home-page", mainClass: "home-shell" }) %>
+<section class="home-card">
+  <h1>Task Management App!</h1>
+  <p>Manage your tasks with secure login and registration.<br>
+    <strong>MongoDB</strong> for authentication, <strong>Postgres</strong> for your data.
+  </p>
+  <div class="home-actions">
+    <a class="home-button login-button" href="/login">Login</a>
+    <a class="home-button register-button" href="/register">Register</a>
+  </div>
+</section>
+<%- include("partials/centered-footer") %>
