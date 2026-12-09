@@ -11,11 +11,12 @@
 ********************************************************************************/
 const bcrypt = require("bcryptjs");
 const clientSessions = require("client-sessions");
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
 const { Sequelize, DataTypes } = require("sequelize");
-require("dotenv").config();
 
 const app = express();
 const HTTP_PORT = 8080;
@@ -56,6 +57,26 @@ const Task = sequelize.define("Task", {
   userId: { type: DataTypes.STRING, allowNull: false },
 });
 
+let initializationPromise;
+function initializeDataStores() {
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      if (!mongoUri || !process.env.SESSION_SECRET) {
+        throw new Error("Missing required MongoDB URI or session secret environment variable.");
+      }
+      await Promise.all([
+        mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 }),
+        sequelize.authenticate(),
+      ]);
+      await sequelize.sync();
+    })().catch((error) => {
+      initializationPromise = undefined;
+      throw error;
+    });
+  }
+  return initializationPromise;
+}
+
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: false }));
@@ -72,6 +93,15 @@ app.use(
     },
   })
 );
+
+app.use(async (req, res, next) => {
+  try {
+    await initializeDataStores();
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+});
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -365,20 +395,17 @@ app.use((error, req, res, next) => {
 });
 
 async function startServer() {
-  if (!mongoUri || !process.env.SESSION_SECRET) {
-    throw new Error("Missing required MongoDB URI or session secret environment variable.");
-  }
-  await Promise.all([
-    mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 }),
-    sequelize.authenticate(),
-  ]);
-  await sequelize.sync();
+  await initializeDataStores();
   app.listen(HTTP_PORT, "127.0.0.1", () => {
     console.log(`Server listening on port ${HTTP_PORT}`);
   });
 }
 
-startServer().catch((error) => {
-  console.error("Application startup failed:", error.name || "Error");
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error("Application startup failed:", error.name || "Error");
+    process.exitCode = 1;
+  });
+}
+
+module.exports = app;
